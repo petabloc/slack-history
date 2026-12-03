@@ -61,7 +61,7 @@ The project follows Go best practices with a clean architecture:
 
 ## Prerequisites
 
-- Go 1.21 or later
+- Go 1.26 or later
 - Anthropic Claude API key
 - Slack incoming webhook URL
 
