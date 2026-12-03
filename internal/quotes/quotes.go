@@ -4,9 +4,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"math/rand"
 	"net/http"
 	"time"
+
+	"github.com/dpeterka/history-slackbot/internal/rotation"
 )
 
 // Quote represents a quote of the day
@@ -136,12 +137,85 @@ func (f *Fetcher) getFallbackQuote() *Quote {
 			Author: "Steve Jobs",
 			Source: "Fallback",
 		},
+		{
+			Text:   "The only thing we have to fear is fear itself.",
+			Author: "Franklin D. Roosevelt",
+			Source: "Fallback",
+		},
+		{
+			Text:   "Well done is better than well said.",
+			Author: "Benjamin Franklin",
+			Source: "Fallback",
+		},
+		{
+			Text:   "It always seems impossible until it's done.",
+			Author: "Nelson Mandela",
+			Source: "Fallback",
+		},
+		{
+			Text:   "What you do makes a difference, and you have to decide what kind of difference you want to make.",
+			Author: "Jane Goodall",
+			Source: "Fallback",
+		},
+		{
+			Text:   "Coming together is a beginning, staying together is progress, and working together is success.",
+			Author: "Henry Ford",
+			Source: "Fallback",
+		},
+		{
+			Text:   "The best way to predict the future is to invent it.",
+			Author: "Alan Kay",
+			Source: "Fallback",
+		},
+		{
+			Text:   "Quality is not an act, it is a habit.",
+			Author: "Will Durant",
+			Source: "Fallback",
+		},
+		{
+			Text:   "We are what we repeatedly do. Excellence, then, is not an act, but a habit.",
+			Author: "Will Durant",
+			Source: "Fallback",
+		},
+		{
+			Text:   "Nothing in life is to be feared, it is only to be understood.",
+			Author: "Marie Curie",
+			Source: "Fallback",
+		},
+		{
+			Text:   "Imagination is more important than knowledge.",
+			Author: "Albert Einstein",
+			Source: "Fallback",
+		},
+		{
+			Text:   "Everything you've ever wanted is on the other side of fear.",
+			Author: "George Addair",
+			Source: "Fallback",
+		},
+		{
+			Text:   "The secret of getting ahead is getting started.",
+			Author: "Mark Twain",
+			Source: "Fallback",
+		},
+		{
+			Text:   "Courage is not the absence of fear, but the triumph over it.",
+			Author: "Nelson Mandela",
+			Source: "Fallback",
+		},
+		{
+			Text:   "It does not matter how slowly you go as long as you do not stop.",
+			Author: "Confucius",
+			Source: "Fallback",
+		},
+		{
+			Text:   "Perfection is not attainable, but if we chase perfection we can catch excellence.",
+			Author: "Vince Lombardi",
+			Source: "Fallback",
+		},
 	}
 
-	// Seed random with current date to get consistent quote for the day
+	// Stateless no-repeat rotation: every quote shows once before any repeats.
 	now := time.Now()
 	seed := now.Year()*10000 + int(now.Month())*100 + now.Day()
-	r := rand.New(rand.NewSource(int64(seed)))
-
-	return &fallbackQuotes[r.Intn(len(fallbackQuotes))]
+	return &fallbackQuotes[rotation.PickIndex(len(fallbackQuotes), seed)]
 }

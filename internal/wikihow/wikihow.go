@@ -34,7 +34,7 @@ func getAllArticles() []Article {
 	return []Article{
 		{
 			Title: "How to Pretend to Be Sick",
-			URL:   "https://www.wikihow.com/Pretend-to-Be-Sick",
+			URL:   "https://www.wikihow.com/Fake-Sick-to-Stay-Home-from-School",
 		},
 		{
 			Title: "How to Disappear Completely",
@@ -66,7 +66,7 @@ func getAllArticles() []Article {
 		},
 		{
 			Title: "How to Lie Convincingly",
-			URL:   "https://www.wikihow.com/Lie-Convincingly",
+			URL:   "https://www.wikihow.com/Lie",
 		},
 		{
 			Title: "How to Survive a Bear Attack",
@@ -74,7 +74,7 @@ func getAllArticles() []Article {
 		},
 		{
 			Title: "How to Survive If You Get Stranded on an Island",
-			URL:   "https://www.wikihow.com/Survive-on-a-Deserted-Island",
+			URL:   "https://www.wikihow.com/Survive-on-a-Desert-Island",
 		},
 		{
 			Title: "How to Make Fake Vomit",
@@ -98,7 +98,7 @@ func getAllArticles() []Article {
 		},
 		{
 			Title: "How to Make Holy Water",
-			URL:   "https://www.wikihow.com/Make-Holy-Water",
+			URL:   "https://www.wikihow.com/Make-Your-Own-Holy-Water",
 		},
 		{
 			Title: "How to Join the Illuminati",
@@ -118,7 +118,7 @@ func getAllArticles() []Article {
 		},
 		{
 			Title: "How to Ignore People",
-			URL:   "https://www.wikihow.com/Ignore-People",
+			URL:   "https://www.wikihow.com/Ignore-People-You-No-Longer-Wish-to-Be-Around",
 		},
 		{
 			Title: "How to Tell Someone at Work that They Smell Bad",
@@ -158,11 +158,11 @@ func getAllArticles() []Article {
 		},
 		{
 			Title: "How to Levitate",
-			URL:   "https://www.wikihow.com/Levitate",
+			URL:   "https://www.wikihow.com/Levitate-(Magic-Trick)",
 		},
 		{
 			Title: "How to Read Minds",
-			URL:   "https://www.wikihow.com/Read-Minds",
+			URL:   "https://www.wikihow.com/Read-Minds-(As-a-Magic-Trick)",
 		},
 		{
 			Title: "How to Control Your Dreams",
@@ -182,7 +182,7 @@ func getAllArticles() []Article {
 		},
 		{
 			Title: "How to Cry on Command",
-			URL:   "https://www.wikihow.com/Cry-on-Command",
+			URL:   "https://www.wikihow.com/Cry-On-the-Spot",
 		},
 		{
 			Title: "How to Fake Sleep",
@@ -218,27 +218,19 @@ func getAllArticles() []Article {
 		},
 		{
 			Title: "How to Look Smart",
-			URL:   "https://www.wikihow.com/Look-Smart",
+			URL:   "https://www.wikihow.com/Act-and-Look-Smart",
 		},
 		{
 			Title: "How to Skip School",
 			URL:   "https://www.wikihow.com/Skip-School",
 		},
 		{
-			Title: "How to Get Out of School",
-			URL:   "https://www.wikihow.com/Get-Out-of-School",
-		},
-		{
 			Title: "How to Forge a Signature",
 			URL:   "https://www.wikihow.com/Forge-a-Signature",
 		},
 		{
-			Title: "How to Make Yourself Cry",
-			URL:   "https://www.wikihow.com/Make-Yourself-Cry",
-		},
-		{
 			Title: "How to Win a Fight",
-			URL:   "https://www.wikihow.com/Win-a-Fight",
+			URL:   "https://www.wikihow.com/Win-a-Street-Fight",
 		},
 		{
 			Title: "How to Defend Yourself in an Extreme Street Fight",

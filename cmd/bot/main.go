@@ -329,6 +329,7 @@ func createJob(cfg *config.Config) scheduler.Job {
 			fresh, err := generator.GenerateFreshItem(
 				funfacts.PackDescription(funFact.Type),
 				funfacts.StyleExamples(funFact.Type, cfg.TestDateSeed),
+				funfacts.GenerationHints(funFact.Type, cfg.TestDateSeed),
 			)
 			if err != nil {
 				log.Printf("Warning: AI generation failed, keeping static content: %v", err)

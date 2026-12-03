@@ -347,8 +347,8 @@ func StyleExamples(packType string, seed int) []string {
 	}
 
 	examples := []string{}
-	for i := 1; i <= 3; i++ {
-		s := seed + i
+	for i := 1; i <= 4; i++ {
+		s := seed + i*37 // spread picks across the pack
 		switch packType {
 		case "emo":
 			examples = append(examples, emo.GetRandomCommentWithSeed(s).Text)

@@ -61,7 +61,7 @@ func Load() (*Config, error) {
 	cfg := &Config{
 		SlackWebhookURL:       os.Getenv("SLACK_WEBHOOK_URL"),
 		ClaudeAPIKey:          os.Getenv("CLAUDE_API_KEY"),
-		ClaudeModel:           getEnvOrDefault("CLAUDE_MODEL", "claude-sonnet-4-5"),
+		ClaudeModel:           getEnvOrDefault("CLAUDE_MODEL", "claude-sonnet-5-5"),
 		GiphyAPIKey:           os.Getenv("GIPHY_API_KEY"),
 		ScheduleCron:          getEnvOrDefault("SCHEDULE_CRON", "0 9 * * *"), // Default: 9 AM daily
 		RunOnce:               getEnvBool("RUN_ONCE", false),

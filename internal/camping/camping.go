@@ -102,5 +102,40 @@ func getAllTips() []Tip {
 		{Text: "Cell service is a lie they tell you in the trip planning. Plan like the phone is a flashlight that texts on weekends.", Category: "General"},
 		{Text: "If you forgot it at home, you didn't need it. If you forgot the medication you actually need, turn around. No martyrs.", Category: "General"},
 		{Text: "Pee 200 feet from water and trail. Poop in a 6-inch hole 200 feet from everything. This is not optional, this is civilization.", Category: "General"},
+
+		// Cooking & Camp Kitchen
+		{Text: "Cast iron on a campfire is magic. Cast iron you forgot to season is a $60 paperweight. Season it before the trip, not during.", Category: "Food"},
+		{Text: "Pre-crack your eggs into a water bottle at home. Camp breakfast with zero shells and zero egg-carton casualties.", Category: "Food"},
+		{Text: "Foil-packet dinners are the great equalizer: potatoes, sausage, butter, done. Poke a hole or enjoy the steam burn, your choice.", Category: "Food"},
+		{Text: "Bring a real spatula. Cooking over a fire with a spoon is how you end up eating pancakes off the ground and calling it 'rustic'.", Category: "Food"},
+		{Text: "A cooler packed with block ice outlasts cubes by days. Freeze water jugs at home and you get ice first, drinking water later.", Category: "Food"},
+		{Text: "Cook one-pot meals. Every extra pan is another thing to scrub with a stick and cold water at dusk.", Category: "Food"},
+		{Text: "Coffee is a safety item. Pre-measure grounds into filters and thank yourself when it's 38 degrees and dark.", Category: "Food"},
+
+		// Sleep & Comfort
+		{Text: "Fill a Nalgene with hot water and stick it in your sleeping bag. A 1-pound heater that doubles as tomorrow's drinking water.", Category: "Gear"},
+		{Text: "Go pee before bed even if you don't need to. The 3 AM walk is worse than the 10 PM walk, and you know it.", Category: "General"},
+		{Text: "Earplugs are the best $2 you will spend on a camping trip. They defeat snorers, owls, and the guy with the generator.", Category: "Gear"},
+		{Text: "Wear a dry hat to bed. You lose a lot of heat through your head, and a beanie is lighter than regret.", Category: "Gear"},
+		{Text: "Eat something fatty before bed. Your body burns it slowly all night, like a tiny furnace that runs on cheese.", Category: "Food"},
+
+		// Safety & Skills
+		{Text: "Learn three knots: bowline, taut-line hitch, clove hitch. Everything else is just knot-based showing off.", Category: "General"},
+		{Text: "Blisters start as 'hot spots'. Tape the spot when it first itches, not when you're limping and bargaining with God.", Category: "General"},
+		{Text: "Know the number of the nearest ranger station before you leave. 'I'll look it up' does not work with zero bars.", Category: "General"},
+		{Text: "Three of anything (whistle blasts, fires, shots) is the universal distress signal. Pack a whistle; it weighs nothing and carries a mile.", Category: "General"},
+		{Text: "If you get lost, stop walking. STOP. Sit, think, drink water, eat a snack. Wandering is how a 20-minute problem becomes a 3-day problem.", Category: "General"},
+		{Text: "Dead batteries hate cold. Keep your phone and headlamp batteries in your sleeping bag at night so they work in the morning.", Category: "Gear"},
+
+		// Campsite Craft
+		{Text: "Pick your tent site by looking for flat, high, and sheltered. Low ground is where rain goes to hold a meeting.", Category: "Tent"},
+		{Text: "Keep one pair of dry camp socks and one pair of hiking socks. Never, ever mix them up. This is how wars start.", Category: "Gear"},
+		{Text: "Sort your gear into labeled stuff sacks: kitchen, sleep, clothes, first aid. You'll find things in the dark instead of unpacking the whole car.", Category: "Gear"},
+		{Text: "Put reflective tape or a glow stick on your tent guylines. You will trip on them once, and then you'll thank me.", Category: "Tent"},
+		{Text: "Use a small tarp as a camp 'living room' over your picnic table. Rain becomes an atmosphere instead of an attack.", Category: "Weather"},
+		{Text: "A bandana is a towel, a pot holder, a sun shield, and a sling. It's the Swiss Army knife of cloth. Bring two.", Category: "Gear"},
+		{Text: "Collect firewood before it gets dark. 'Scavenging by phone light' is not a skill; it's how you meet snakes and bad decisions.", Category: "Fire"},
+		{Text: "Don't forget the s'mores: graham, chocolate, marshmallow. Roast low and slow for golden. Flaming marshmallows are a lifestyle, not a technique.", Category: "Food"},
+		{Text: "Arrive before dark. Setting up in headlamp light with a tired group is a recipe for every argument you've ever had.", Category: "People"},
 	}
 }

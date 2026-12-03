@@ -41,7 +41,7 @@ resource "aws_ecs_task_definition" "slack_history_bot" {
       environment = [
         {
           name  = "CLAUDE_MODEL"
-          value = "claude-sonnet-4-5"
+          value = "claude-sonnet-5-5"
         },
         {
           name  = "RSS_FEED_URLS"

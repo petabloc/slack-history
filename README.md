@@ -27,6 +27,8 @@ A Go-based Slack bot that posts interesting "Today in History" events and fun ho
 - **Notable Births & Deaths** - Highlights significant people born or died on this day (via Wikipedia API)
 - **Historical Events** - Interesting historical events from this day in history (AI-curated for uniqueness)
 - **Content Rotation System** - Prevents repeating events for configurable weeks (default: 6 weeks)
+- **AI-Generated Daily Text** (`AI_GENERATED_CONTENT=true`) - Text packs (jokes, tips, emo, blobby, food takes) are written fresh by Claude each day, with the date/season and a rotating topic angle in the prompt for variety; falls back to the static pack on any error
+- **Stateless No-Repeat Static Packs** - Static packs walk a shuffled cycle keyed on the date, so nothing repeats until the pack is exhausted (the Fargate filesystem is ephemeral)
 - **Event History Cache** - Tracks posted events to ensure fresh content
 - **Geographic Diversity** - AI prioritizes events from different countries and regions (not just US-centric)
 - **Time Period Diversity** - Events span ancient, medieval, modern, and contemporary eras
@@ -96,7 +98,7 @@ SLACK_WEBHOOK_URL=https://hooks.slack.com/services/YOUR/WEBHOOK/URL
 CLAUDE_API_KEY=sk-ant-api03-xxx
 
 # Optional (defaults shown)
-CLAUDE_MODEL=claude-sonnet-4-5
+CLAUDE_MODEL=claude-sonnet-5-5
 RSS_FEED_URLS=https://www.onthisday.com/rss/today-in-history.xml,https://unbelievablefactsblog.com/rss,http://feeds.feedburner.com/FutilityCloset,https://www.kickassfacts.com/feed/,https://www.mentalfloss.com/feed
 HOLIDAY_FEED_URL=https://api.checkiday.com/rss?tz=America/New_York
 SCHEDULE_CRON=0 9 * * *  # 9 AM daily
@@ -191,7 +193,7 @@ docker-compose up -d
 | `SLACK_WEBHOOK_URL` | Slack incoming webhook URL | Required |
 | `CLAUDE_API_KEY` | Anthropic Claude API key | Required |
 | **Core Settings** | | |
-| `CLAUDE_MODEL` | Claude model to use | `claude-sonnet-4-5` |
+| `CLAUDE_MODEL` | Claude model to use | `claude-sonnet-5-5` |
 | `RSS_FEED_URLS` | Comma-separated list of historical events/facts RSS feed URLs | `https://www.onthisday.com/rss/today-in-history.xml,...` |
 | `HOLIDAY_FEED_URL` | Fun holidays RSS feed URL | `https://api.checkiday.com/rss?tz=America/New_York` |
 | `SCHEDULE_CRON` | Cron expression for scheduling | `0 9 * * *` (9 AM daily) |
@@ -210,6 +212,7 @@ docker-compose up -d
 | `INCLUDE_EVENTS` | Include historical events | `true` |
 | `MAX_PEOPLE` | Max number of notable people to display | `2` |
 | `CACHE_DIR` | Directory for event history cache | `.cache` |
+| `AI_GENERATED_CONTENT` | Generate text-pack content fresh via Claude | `false` |
 | `CONTENT_ROTATION_WEEKS` | Weeks before repeating an event | `6` |
 | `SKIP_INITIAL_RUN` | Skip running on startup, only use schedule | `false` |
 | **Advanced** | | |
