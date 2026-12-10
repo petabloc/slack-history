@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"time"
 
@@ -102,6 +101,7 @@ func (s *Selector) formatEventsForPrompt(events []rss.HistoricalEvent) string {
 type ClaudeRequest struct {
 	Model     string    `json:"model"`
 	MaxTokens int       `json:"max_tokens"`
+	System    string    `json:"system,omitempty"`
 	Messages  []Message `json:"messages"`
 }
 
@@ -133,58 +133,10 @@ type UsageInfo struct {
 	OutputTokens int `json:"output_tokens"`
 }
 
-// callClaudeAPI makes a request to the Claude API
+// callClaudeAPI makes a request to the Claude API via the shared Client.
 func (s *Selector) callClaudeAPI(prompt string) (string, error) {
-	request := ClaudeRequest{
-		Model:     s.model,
-		MaxTokens: 2048,
-		Messages: []Message{
-			{
-				Role:    "user",
-				Content: prompt,
-			},
-		},
-	}
-
-	reqBody, err := json.Marshal(request)
-	if err != nil {
-		return "", fmt.Errorf("failed to marshal request: %w", err)
-	}
-
-	req, err := http.NewRequest("POST", "https://api.anthropic.com/v1/messages", bytes.NewReader(reqBody))
-	if err != nil {
-		return "", fmt.Errorf("failed to create request: %w", err)
-	}
-
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("x-api-key", s.apiKey)
-	req.Header.Set("anthropic-version", "2023-06-01")
-
-	resp, err := s.client.Do(req)
-	if err != nil {
-		return "", fmt.Errorf("failed to make request: %w", err)
-	}
-	defer resp.Body.Close()
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return "", fmt.Errorf("failed to read response: %w", err)
-	}
-
-	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("API request failed with status %d: %s", resp.StatusCode, string(body))
-	}
-
-	var claudeResp ClaudeResponse
-	if err := json.Unmarshal(body, &claudeResp); err != nil {
-		return "", fmt.Errorf("failed to unmarshal response: %w", err)
-	}
-
-	if len(claudeResp.Content) == 0 {
-		return "", fmt.Errorf("no content in response")
-	}
-
-	return claudeResp.Content[0].Text, nil
+	c := &Client{apiKey: s.apiKey, model: s.model, baseURL: DefaultBaseURL, http: s.client}
+	return c.Complete("", prompt, 2048)
 }
 
 // parseSelection parses the LLM's response into selected events

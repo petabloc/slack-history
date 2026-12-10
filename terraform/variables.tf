@@ -59,3 +59,28 @@ variable "task_memory" {
   type        = string
   default     = "512"
 }
+
+variable "security_critical_webhook_url" {
+  description = "Slack webhook URL for the CRITICAL alert channel (#security-news). Leave empty to log critical alerts instead of posting them."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "security_schedule_expression" {
+  description = "EventBridge schedule for the security alert job"
+  type        = string
+  default     = "rate(1 hour)"
+}
+
+variable "security_enabled" {
+  description = "Enable the hourly security alert schedule"
+  type        = bool
+  default     = true
+}
+
+variable "security_task_memory" {
+  description = "Memory (MB) for the security alert task; Fargate allows 512, 1024 or 2048 at 256 CPU"
+  type        = string
+  default     = "1024"
+}

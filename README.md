@@ -38,6 +38,10 @@ A Go-based Slack bot that posts interesting "Today in History" events and fun ho
 - Displays major holidays for India, Canada, and the US (e.g., "Today is Christmas Day")
 - Fetches fun/unusual holidays (filtered to exclude serious observances)
 
+## Security Alerts
+
+A separate hourly job (`BOT_MODE=security`) alerts on actively exploited and critical CVEs for Linux, Windows, .NET, Python, Azure, AWS, Node.js and React: EXTREMELY URGENT to the main channel, CRITICAL to `#security-news`. See [SECURITY_ALERTS.md](SECURITY_ALERTS.md).
+
 ## Architecture
 
 The project follows Go best practices with a clean architecture:

@@ -1,0 +1,18 @@
+{
+ "value": [
+  {
+   "ID": "2026-Dec",
+   "Alias": "2026-Dec",
+   "InitialReleaseDate": "2026-12-08T08:00:00Z",
+   "CurrentReleaseDate": "2026-12-10T01:03:16Z",
+   "CvrfUrl": "DOC_URL"
+  },
+  {
+   "ID": "1999-Sep",
+   "Alias": "1999-Sep",
+   "InitialReleaseDate": "1999-09-02T00:00:00Z",
+   "CurrentReleaseDate": "2026-11-16T22:14:32Z",
+   "CvrfUrl": "DOC_URL_SHOULD_NOT_BE_FETCHED"
+  }
+ ]
+}

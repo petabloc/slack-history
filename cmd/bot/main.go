@@ -17,12 +17,24 @@ import (
 	"github.com/dpeterka/history-slackbot/internal/llm"
 	"github.com/dpeterka/history-slackbot/internal/rss"
 	"github.com/dpeterka/history-slackbot/internal/scheduler"
+	"github.com/dpeterka/history-slackbot/internal/securityjob"
 	"github.com/dpeterka/history-slackbot/internal/slack"
 	"github.com/dpeterka/history-slackbot/internal/wikipedia"
 )
 
 func main() {
 	log.SetFlags(log.LstdFlags | log.Lshortfile)
+
+	// BOT_MODE=security runs the critical-CVE alert job instead of the daily post.
+	if os.Getenv("BOT_MODE") == "security" {
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
+		if err := securityjob.Run(ctx); err != nil {
+			log.Fatalf("Security job failed: %v", err)
+		}
+		return
+	}
+
 	log.Println("Starting History Slackbot...")
 
 	// Load configuration

@@ -20,3 +20,8 @@ giphy_api_key     = "YOUR_GIPHY_API_KEY"
 # ECS Task sizing
 task_cpu    = "256"  # 0.25 vCPU
 task_memory = "512"  # 512 MB
+
+# Security alerts (see SECURITY_ALERTS.md): webhook for the #security-news channel.
+# Leave empty to log CRITICAL alerts instead of posting them.
+security_critical_webhook_url = ""
+# security_enabled            = true

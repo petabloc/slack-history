@@ -104,7 +104,8 @@ resource "aws_iam_role_policy" "eventbridge_scheduler_policy" {
           "ecs:RunTask"
         ]
         Resource = [
-          aws_ecs_task_definition.slack_history_bot.arn
+          aws_ecs_task_definition.slack_history_bot.arn,
+          aws_ecs_task_definition.security_alerts.arn
         ]
       },
       {
