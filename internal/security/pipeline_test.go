@@ -78,7 +78,8 @@ func readFixture(t *testing.T, name string) []byte {
 }
 
 type fixtureOpts struct {
-	kevStatus int // 0 = 200
+	kevStatus  int // 0 = 200
+	msrcStatus int // status for the MSRC monthly document; 0 = 200
 }
 
 // fixtureServer serves every upstream the pipeline talks to from testdata.
@@ -98,7 +99,13 @@ func fixtureServer(t *testing.T, fo fixtureOpts) *httptest.Server {
 		b = strings.ReplaceAll(b, "DOC_URL", srv.URL+"/msrc/doc")
 		w.Write([]byte(b))
 	})
-	mux.HandleFunc("/msrc/doc", func(w http.ResponseWriter, r *http.Request) { w.Write(readFixture(t, "msrc_doc.json")) })
+	mux.HandleFunc("/msrc/doc", func(w http.ResponseWriter, r *http.Request) {
+		if fo.msrcStatus != 0 {
+			http.Error(w, "boom", fo.msrcStatus)
+			return
+		}
+		w.Write(readFixture(t, "msrc_doc.json"))
+	})
 	mux.HandleFunc("/msrc/should-not-fetch", func(w http.ResponseWriter, r *http.Request) {
 		t.Error("fetched an MSRC document that is outside the date window")
 		http.NotFound(w, r)
@@ -230,6 +237,7 @@ func TestPipelineColdStartSeedsSilently(t *testing.T) {
 	rec := &recorder{}
 	store := NewMemStore() // no cursor: first deploy / wiped table
 	p := newPipeline(t, srv, store, rec)
+	p.Opts.SeedFresh = 0 // fully silent seed
 	res, err := p.Run(context.Background())
 	if err != nil {
 		t.Fatal(err)
@@ -247,6 +255,28 @@ func TestPipelineColdStartSeedsSilently(t *testing.T) {
 	res, _ = p.Run(context.Background())
 	if res.PostedUrgent+res.PostedCritical != 0 {
 		t.Error("run after seeding must not post the seeded CVEs")
+	}
+}
+
+func TestPipelineColdStartPostsFreshAlerts(t *testing.T) {
+	srv := fixtureServer(t, fixtureOpts{})
+	rec := &recorder{}
+	store := NewMemStore()
+	p := newPipeline(t, srv, store, rec)
+	// NemesIIS (12-08) and the Linux kernel CVE (12-09) fall inside the window; the rest are older.
+	p.Opts.SeedFresh = testNow.Sub(time.Date(2026, 12, 8, 0, 0, 0, 0, time.UTC))
+	res, err := p.Run(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !res.Seeded || strings.Join(rec.urgentIDs(), ",") != "CVE-2026-142748" || strings.Join(rec.criticalIDs(), ",") != "CVE-2026-52910" {
+		t.Fatalf("only fresh CVEs should post on a cold start: urgent=%v critical=%v", rec.urgentIDs(), rec.criticalIDs())
+	}
+	if store.Level("CVE-2026-139934") != LevelUrgent || store.Level("CVE-2026-145693") != LevelCritical {
+		t.Error("older CVEs must still be recorded silently")
+	}
+	if res, _ = p.Run(context.Background()); res.PostedUrgent+res.PostedCritical != 0 {
+		t.Error("the fresh CVE must not post twice")
 	}
 }
 
@@ -385,6 +415,23 @@ func TestPipelineAllCoreSourcesFailing(t *testing.T) {
 	p.MSRC = &MSRCClient{URL: srv.URL + "/nope"}
 	if _, err := p.Run(context.Background()); err == nil {
 		t.Fatal("expected an error when every core source fails")
+	}
+}
+
+func TestPipelineBothCoreSourcesDownStillAlertsFromTenable(t *testing.T) {
+	srv := fixtureServer(t, fixtureOpts{kevStatus: 500, msrcStatus: 500})
+	rec := &recorder{}
+	store := seededStore(t)
+	p := newPipeline(t, srv, store, rec)
+	res, err := p.Run(context.Background())
+	if err == nil {
+		t.Error("the run must still be reported as failed so the alarm can fire")
+	}
+	if res.CursorAdvanced {
+		t.Error("cursor must hold so the missed window is retried")
+	}
+	if len(rec.urgent) == 0 {
+		t.Errorf("Tenable's watch list should still produce alerts with both core feeds down (source errors: %v)", res.SourceErrors)
 	}
 }
 

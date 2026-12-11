@@ -15,6 +15,7 @@ type SecurityConfig struct {
 	MinCVSS            float64
 	MinEPSS            float64
 	StaleDays          int
+	SeedFreshHours     int
 	MaxUrgent          int
 	MaxCritical        int
 	UseTenable         bool
@@ -35,6 +36,7 @@ func LoadSecurity() (*SecurityConfig, error) {
 		MinCVSS:            getEnvFloat("SECURITY_MIN_CVSS", 9.0),
 		MinEPSS:            getEnvFloat("SECURITY_MIN_EPSS", 0.3),
 		StaleDays:          getEnvInt("SECURITY_STALE_DAYS", 14),
+		SeedFreshHours:     getEnvInt("SECURITY_SEED_FRESH_HOURS", 48),
 		MaxUrgent:          getEnvInt("SECURITY_MAX_URGENT", 5),
 		MaxCritical:        getEnvInt("SECURITY_MAX_CRITICAL", 10),
 		UseTenable:         getEnvBool("SECURITY_USE_TENABLE", true),

@@ -86,7 +86,9 @@ func (m *MSRCClient) client() *http.Client {
 // Fetch returns Windows/.NET/Azure CVEs first published at or after `since`
 // that are exploited, publicly disclosed or rated Critical by Microsoft.
 // Only documents updated since `since` (and published within ~70 days of now)
-// are downloaded.
+// are downloaded. If some documents fail, the candidates from the others are
+// still returned together with a non-nil error, so callers can deliver what
+// was found but know the window was not fully covered.
 func (m *MSRCClient) Fetch(ctx context.Context, since, now time.Time) ([]*Candidate, error) {
 	resp, err := get(ctx, m.client(), m.base()+"/updates", "application/json")
 	if err != nil {
@@ -120,8 +122,8 @@ func (m *MSRCClient) Fetch(ctx context.Context, since, now time.Time) ([]*Candid
 		}
 		out = append(out, cs...)
 	}
-	if firstErr != nil && len(out) == 0 {
-		return nil, fmt.Errorf("msrc: %w", firstErr)
+	if firstErr != nil {
+		return out, fmt.Errorf("msrc: %w", firstErr)
 	}
 	return out, nil
 }

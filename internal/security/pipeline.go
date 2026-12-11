@@ -19,6 +19,7 @@ type Notifier interface {
 type Options struct {
 	Rules         Rules
 	Stale         time.Duration // ignore CVEs that first qualified longer ago than this
+	SeedFresh     time.Duration // on a cold start, still alert CVEs that first qualified within this window (0 = seed fully silent)
 	Overlap       time.Duration // re-fetch window before the cursor (dedupe makes this safe)
 	MaxUrgent     int           // per-run cap; extras wait for the next run
 	MaxCritical   int
@@ -32,6 +33,7 @@ func DefaultOptions() Options {
 	return Options{
 		Rules:         DefaultRules(),
 		Stale:         14 * 24 * time.Hour,
+		SeedFresh:     48 * time.Hour,
 		Overlap:       24 * time.Hour,
 		MaxUrgent:     5,
 		MaxCritical:   10,
@@ -98,16 +100,21 @@ func (p *Pipeline) Run(ctx context.Context) (*Result, error) {
 			set.Merge(c)
 		}
 	}
-	if ms, err := p.MSRC.Fetch(ctx, since, now); err != nil {
+	// MSRC may return partial results alongside an error (one monthly document
+	// failed): use what it returned, but still count the source as failed so the
+	// cursor holds and the missed window is retried.
+	ms, err := p.MSRC.Fetch(ctx, since, now)
+	if err != nil {
 		res.SourceErrors = append(res.SourceErrors, err)
 		coreFailed++
-	} else {
-		for _, c := range ms {
-			set.Merge(c)
-		}
+	}
+	for _, c := range ms {
+		set.Merge(c)
 	}
 	if coreFailed == 2 {
-		return res, fmt.Errorf("all core sources failed: %v", res.SourceErrors)
+		// Keep going: the Tenable watch list can still surface an alert. The
+		// run is reported as failed at the end.
+		log.Printf("security: all core sources failed; continuing with the remaining sources")
 	}
 	budget := p.Opts.TenableBudget
 	if p.Tenable != nil {
@@ -150,8 +157,16 @@ func (p *Pipeline) Run(ctx context.Context) (*Result, error) {
 		}
 		res.Qualified++
 		first, _ := p.Opts.Rules.FirstReached(c, lvl)
-		if !res.Seeded && now.Sub(first) > p.Opts.Stale {
-			res.Stale++
+		oldNews := now.Sub(first) > p.Opts.Stale
+		if res.Seeded {
+			// Cold start: record history silently, but a CVE that qualified within
+			// the freshness window is exactly what the job exists for, so it posts.
+			oldNews = p.Opts.SeedFresh <= 0 || now.Sub(first) > p.Opts.SeedFresh
+		}
+		if oldNews {
+			if !res.Seeded {
+				res.Stale++
+			}
 			// Record silently so a source re-stamping old news never re-triggers it.
 			if _, _, err := p.Store.Claim(ctx, c.CVE, lvl); err != nil {
 				return res, err
@@ -179,10 +194,8 @@ func (p *Pipeline) Run(ctx context.Context) (*Result, error) {
 	var claims []claim
 	nU, nC := 0, 0
 	for _, e := range el {
-		if !res.Seeded {
-			if e.lvl == LevelUrgent && nU >= p.Opts.MaxUrgent || e.lvl == LevelCritical && nC >= p.Opts.MaxCritical {
-				continue // over the per-run cap: not claimed, so a later run posts it
-			}
+		if e.lvl == LevelUrgent && nU >= p.Opts.MaxUrgent || e.lvl == LevelCritical && nC >= p.Opts.MaxCritical {
+			continue // over the per-run cap: not claimed, so a later run posts it
 		}
 		ok, prev, err := p.Store.Claim(ctx, e.c.CVE, e.lvl)
 		if err != nil {
@@ -190,9 +203,6 @@ func (p *Pipeline) Run(ctx context.Context) (*Result, error) {
 		}
 		if !ok {
 			res.AlreadyAlerted++
-			continue
-		}
-		if res.Seeded {
 			continue
 		}
 		if e.lvl == LevelUrgent {
@@ -279,6 +289,9 @@ func (p *Pipeline) Run(ctx context.Context) (*Result, error) {
 	}
 	if len(res.PostErrors) > 0 {
 		return res, fmt.Errorf("%d alert post(s) failed: %v", len(res.PostErrors), res.PostErrors)
+	}
+	if coreFailed == 2 {
+		return res, fmt.Errorf("all core sources failed: %v", res.SourceErrors)
 	}
 	return res, nil
 }

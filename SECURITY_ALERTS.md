@@ -25,7 +25,7 @@ Expected volume (13-month backtest on CISA KEV): about 1 urgent and 3 critical p
 - **State** (DynamoDB): each CVE is claimed atomically per level; hourly runs, retries and overlapping windows never repost. A claim is released if the Slack post fails so the next run retries.
 - **Cursor**: fetches everything since the last fully successful run (minus a 24h overlap), so an outage loses nothing.
 - **Staleness gate**: only alerts if the CVE *first qualified* within `SECURITY_STALE_DAYS` (default 14); sources re-stamping old news (e.g. React2Shell) stay silent.
-- **Cold start** (empty table): records current CVEs silently, posts nothing.
+- **Cold start** (empty table): records history silently, but still alerts CVEs that first qualified within `SECURITY_SEED_FRESH_HOURS` (default 48; `0` = fully silent seed), so a deploy never swallows a brand-new zero-day.
 - **Per-run caps**: `SECURITY_MAX_URGENT` (5) / `SECURITY_MAX_CRITICAL` (10); extras post on the next run.
 - Untrusted feed text is escaped so it cannot produce `@channel` or links.
 

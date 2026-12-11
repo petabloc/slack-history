@@ -26,6 +26,7 @@ func Run(ctx context.Context) error {
 	opts := security.DefaultOptions()
 	opts.Rules = security.Rules{MinCVSS: cfg.MinCVSS, MinEPSS: cfg.MinEPSS}
 	opts.Stale = time.Duration(cfg.StaleDays) * 24 * time.Hour
+	opts.SeedFresh = time.Duration(cfg.SeedFreshHours) * time.Hour
 	opts.MaxUrgent, opts.MaxCritical = cfg.MaxUrgent, cfg.MaxCritical
 
 	p := &security.Pipeline{
